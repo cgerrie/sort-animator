@@ -43,15 +43,21 @@ stopBtn.addEventListener('click', () => {
   abortController?.abort();
 });
 
-const PROXY_BASE = 'http://localhost:8001/proxy?url=';
-
+// GitHub raw URLs (raw.githubusercontent.com) serve CORS headers natively.
+// Other external URLs need proxying. In local dev we use cors8001.py; on
+// Vercel we use the /api/proxy serverless function.
 function proxyUrl(url: string): string {
-  // Route non-localhost URLs through the CORS proxy
   try {
     const u = new URL(url);
-    if (u.hostname !== 'localhost' && u.hostname !== '127.0.0.1') {
-      return PROXY_BASE + encodeURIComponent(url);
-    }
+    if (u.hostname === 'localhost' || u.hostname === '127.0.0.1') return url;
+    // GitHub raw content has permissive CORS — no proxy needed
+    if (u.hostname === 'raw.githubusercontent.com') return url;
+    // Everything else goes through the proxy
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const proxyBase = isLocal
+      ? 'http://localhost:8001/proxy?url='
+      : '/api/proxy?url=';
+    return proxyBase + encodeURIComponent(url);
   } catch { /* relative or invalid — use as-is */ }
   return url;
 }

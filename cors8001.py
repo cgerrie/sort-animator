@@ -5,9 +5,13 @@
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 from urllib.request import urlopen, Request
+import sys
 
 
 class CORSRequestHandler(SimpleHTTPRequestHandler):
+    # Flag to skip the automatic CORS injection during proxy handling
+    _skip_auto_cors = False
+
     def do_OPTIONS(self):
         self.send_response(200, "ok")
         self._cors_headers()
@@ -27,18 +31,30 @@ class CORSRequestHandler(SimpleHTTPRequestHandler):
             self.send_error(400, "Missing ?url= parameter")
             return
         try:
+            print(f"[proxy] Fetching: {url}", file=sys.stderr)
             req = Request(url, headers={'User-Agent': 'SortAnimator/1.0'})
-            with urlopen(req) as resp:
+            with urlopen(req, timeout=30) as resp:
                 data = resp.read()
                 content_type = resp.headers.get('Content-Type', 'application/octet-stream')
             self.send_response(200)
             self.send_header('Content-Type', content_type)
             self.send_header('Content-Length', str(len(data)))
             self._cors_headers()
+            self.send_header('Cache-Control', 'no-cache')
+            self._skip_auto_cors = True
             self.end_headers()
+            self._skip_auto_cors = False
             self.wfile.write(data)
+            print(f"[proxy] OK {len(data)} bytes ({content_type})", file=sys.stderr)
         except Exception as e:
-            self.send_error(502, f"Proxy error: {e}")
+            print(f"[proxy] Error: {e}", file=sys.stderr)
+            self._skip_auto_cors = True
+            self.send_response(502)
+            self._cors_headers()
+            self.send_header('Content-Type', 'text/plain')
+            self.end_headers()
+            self._skip_auto_cors = False
+            self.wfile.write(f"Proxy error: {e}".encode())
 
     def _cors_headers(self):
         self.send_header('Access-Control-Allow-Origin', '*')
@@ -46,8 +62,9 @@ class CORSRequestHandler(SimpleHTTPRequestHandler):
         self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Requested-With')
 
     def end_headers(self):
-        self._cors_headers()
-        self.send_header('Cache-Control', 'no-cache')
+        if not self._skip_auto_cors:
+            self._cors_headers()
+            self.send_header('Cache-Control', 'no-cache')
         return super().end_headers()
 
 
