@@ -1,0 +1,114 @@
+:root {
+  --bg: #1a1a2e;
+  --panel-bg: #16213e;
+  --accent: #e94560;
+  --accent2: #0f3460;
+  --text: #eee;
+  --text-dim: #999;
+  --highlight-a: rgba(233, 69, 96, 0.6);
+  --highlight-b: rgba(15, 52, 96, 0.8);
+  font-family: system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+#app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+#config-panel {
+  background: var(--panel-bg);
+  border-radius: 12px;
+  padding: 32px;
+  margin-bottom: 24px;
+}
+
+#config-panel h1 {
+  font-size: 28px;
+  margin-bottom: 24px;
+  color: var(--accent);
+}
+
+#config-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+#config-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+#config-form label:nth-child(1),
+#config-form label:nth-child(2) {
+  grid-column: 1 / -1;
+}
+
+#config-form input[type="range"] {
+  accent-color: var(--accent);
+}
+
+#config-form input,
+#config-form select {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--accent2);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+
+#config-form button {
+  padding: 12px 24px;
+  border-radius: 6px;
+  border: none;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+#config-form button:hover { opacity: 0.85; }
+#config-form button:disabled { opacity: 0.4; cursor: default; }
+
+#start-btn {
+  background: var(--accent);
+  color: white;
+}
+
+#stop-btn {
+  background: var(--accent2);
+  color: white;
+}
+
+#visualization {
+  background: var(--panel-bg);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+#canvas {
+  max-width: 100%;
+  border-radius: 8px;
+  background: #000;
+}
+
+#status-bar {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--text-dim);
+}

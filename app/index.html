@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sort Animator</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="config-panel">
+        <h1>Sort Animator</h1>
+        <form id="config-form">
+          <label>
+            Audio URL
+            <input type="text" id="audio-url" value="http://localhost:8001/sample.mp3" placeholder="http://localhost:8001/audio.mp3" />
+          </label>
+          <label>
+            Image URL
+            <input type="text" id="image-url" value="http://localhost:8001/sample.jpg" placeholder="http://localhost:8001/image.jpg" />
+          </label>
+          <label>
+            Number of slices (N)
+            <input type="number" id="num-slices" value="20" min="4" max="512" />
+          </label>
+          <label>
+            Playback Speed
+            <select id="speed-rate">
+              <option value="0.25">0.25x</option>
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1">1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="1.75">1.75x</option>
+              <option value="2">2x</option>
+              <option value="4">4x</option>
+              <option value="8" selected>8x</option>
+              <option value="10">10x</option>
+            </select>
+          </label>
+          <label>
+            Volume
+            <input type="range" id="volume" min="0" max="1" step="0.05" value="0.5" />
+          </label>
+          <label>
+            Slice Direction
+            <select id="direction">
+              <option value="horizontal">Horizontal</option>
+              <option value="vertical">Vertical</option>
+            </select>
+          </label>
+          <label>
+            Sort Algorithm
+            <select id="algorithm">
+              <option value="merge">Merge Sort</option>
+              <option value="binaryInsertion">Binary Insertion Sort</option>
+              <option value="selection">Selection Sort</option>
+            </select>
+          </label>
+          <button type="submit" id="start-btn">Start</button>
+          <button type="button" id="stop-btn" disabled>Stop</button>
+        </form>
+      </div>
+      <div id="visualization" style="display:none">
+        <canvas id="canvas"></canvas>
+        <div id="status-bar"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
